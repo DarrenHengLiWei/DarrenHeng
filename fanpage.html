@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Belieber Hub • Justin Bieber Fansite</title>
+  <meta name="description" content="A fan-made website celebrating Justin Bieber — discography, interactive photo gallery, and official social links." />
+  <style>
+    :root{
+      --bg:#0b0b10; /* page background */
+      --panel:#12121a; /* card background */
+      --muted:#9aa0a6; /* secondary text */
+      --text:#f5f7fb; /* primary text */
+      --brand:#9c6bff; /* accent */
+      --brand-2:#00e0ff; /* accent 2 */
+      --ring: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent);
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; 
+      background: radial-gradient(1200px 600px at 100% 0%, rgba(156,107,255,.15), transparent 60%) ,
+                  radial-gradient(900px 500px at 0% 100%, rgba(0,224,255,.12), transparent 60%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+
+    /* --- Layout --- */
+    header {
+      position: sticky; top: 0; z-index: 40; backdrop-filter: saturate(1.4) blur(8px);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .nav { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 14px 18px; }
+    .logo { font-weight: 800; letter-spacing:.2px; }
+    .logo span { background: linear-gradient(90deg, var(--brand), var(--brand-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nav a { color: var(--text); text-decoration: none; opacity:.85; padding:8px 10px; border-radius:10px; }
+    .nav a:hover { opacity:1; background: rgba(255,255,255,.06); }
+    .spacer { flex:1 }
+    .cta { background: linear-gradient(90deg, var(--brand), var(--brand-2)); color:#0c0d10 !important; font-weight:700; }
+
+    .hero { max-width: 1100px; margin: 22px auto 0; padding: 36px 18px 0; display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: center; }
+    .hero h1 { font-size: clamp(30px, 4vw, 56px); line-height: 1.05; margin: 0 0 12px; }
+    .hero p { color: var(--muted); margin: 0 0 22px; }
+    .hero .card { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); padding: 18px; border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero .art { border-radius: var(--radius); height: 320px; background: linear-gradient(135deg, rgba(156,107,255,.22), rgba(0,224,255,.18)), url('https://images.unsplash.com/photo-1511193311914-0346f16efe90?q=80&w=1200&auto=format&fit=crop') center/cover; border:1px solid rgba(255,255,255,.1); }
+
+    section { max-width: 1100px; margin: 0 auto; padding: 40px 18px; }
+    h2 { font-size: clamp(22px, 3vw, 34px); margin: 8px 0 18px; }
+
+    /* --- Discography --- */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .chip { border:1px solid rgba(255,255,255,.12); padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.03); cursor: pointer; }
+    .chip[data-active="true"] { border-color: transparent; background: linear-gradient(90deg, var(--brand), var(--brand-2)); color:#0c0d10; font-weight: 700; }
+
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .album { grid-column: span 6; background: var(--panel); border:1px solid rgba(255,255,255,.08); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s ease; }
+    .album:hover { transform: translateY(-3px); }
+    .album .cover { aspect-ratio: 16/10; background: #1c1e26; position: relative; }
+    .album .cover img { width: 100%; height:100%; object-fit: cover; display: block; }
+    .album .body { padding: 14px; }
+    .album h3 { margin: 0 0 6px; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 14px; }
+
+    /* --- Gallery --- */
+    .gallery-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; }
+    .photo { grid-column: span 4; position: relative; border-radius: 14px; overflow: hidden; border:1px solid rgba(255,255,255,.10); cursor: zoom-in; }
+    .photo img { width:100%; height: 210px; object-fit: cover; display:block; }
+    .like { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.45); padding: 6px 8px; border-radius: 999px; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .like button { all: unset; cursor: pointer; }
+    .like .heart { filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.7); z-index: 60; }
+    .lightbox[open] { display: grid; }
+    .lightbox .frame { width:min(92vw, 1024px); height: min(78vh, 720px); display:grid; grid-template-rows: auto 1fr auto; background: #0e0f14; border:1px solid rgba(255,255,255,.12); border-radius: 16px; overflow: hidden; }
+    .lightbox header { position: relative; background: #0e0f14; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .lightbox h3 { margin: 0; font-size: 16px; padding: 10px 14px; opacity:.85; }
+    .lightbox .viewer { position: relative; height: 100%; display:grid; place-items:center; }
+    .lightbox img { max-width: 100%; max-height: 100%; }
+    .controls { display:flex; align-items:center; justify-content: space-between; gap: 10px; padding: 10px; border-top:1px solid rgba(255,255,255,.08); }
+    .controls button { background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color: var(--text); padding: 10px 14px; border-radius: 12px; cursor: pointer; }
+    .controls button:hover { box-shadow: var(--ring); }
+
+    /* --- Socials --- */
+    .socials { display:flex; flex-wrap: wrap; gap: 12px; }
+    .socials a { text-decoration:none; color: var(--text); padding: 12px 14px; border-radius: 12px; background: var(--panel); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; gap:10px; }
+    .socials a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+    /* --- Footer --- */
+    footer { text-align:center; color: var(--muted); padding: 40px 18px 70px; }
+
+    /* --- Responsive --- */
+    @media (max-width: 900px){
+      .hero { grid-template-columns: 1fr; }
+      .album { grid-column: span 12; }
+      .photo { grid-column: span 6; }
+    }
+    @media (max-width: 600px){
+      .photo { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Justin Bieber Fansite — single file.
+    Replace image URLs with your own in the GALLERY_IMAGES and ALBUMS arrays below.
+    Everything is pure HTML/CSS/JS (no frameworks).
+  -->
+
+  <header>
+    <nav class="nav">
+      <div class="logo" aria-label="Belieber Hub"><span>Belieber</span> Hub</div>
+      <a href="#discography">Discography</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#socials">Socials</a>
+      <div class="spacer"></div>
+      <a class="cta" href="#socials">Follow</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="welcome-title">
+      <div class="card">
+        <h1 id="welcome-title">Justin Bieber Fan Site</h1>
+        <p>Welcome, Beliebers! Dive into Justin's studio albums, explore an interactive photo gallery, and jump to official socials. Built as a tribute — updated by fans, for fans. 💫</p>
+        <div class="filters" aria-label="Quick links">
+          <a class="chip" href="#discography">See Albums</a>
+          <a class="chip" href="#gallery">Open Gallery</a>
+          <a class="chip" href="#socials">Go to Socials</a>
+        </div>
+      </div>
+      <div class="art" role="img" aria-label="Concert lighting backdrop with crowd"></div>
+    </section>
+
+    <!-- Discography -->
+    <section id="discography" aria-labelledby="discography-title">
+      <h2 id="discography-title">Discography</h2>
+      <p class="meta">Filter by decade or show all releases.</p>
+      <div class="filters" id="disc-filters" role="tablist" aria-label="Discography filters"></div>
+      <div class="grid" id="album-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Interactive Photo Gallery</h2>
+      <p class="meta">Click any photo to open the lightbox. Use ← → or swipe to navigate. Tap ❤ to like a photo (saved locally).</p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- Socials -->
+    <section id="socials" aria-labelledby="socials-title">
+      <h2 id="socials-title">Official Social Links</h2>
+      <div class="socials">
+        <a href="https://www.instagram.com/justinbieber" target="_blank" rel="noopener">📸 Instagram</a>
+        <a href="https://twitter.com/justinbieber" target="_blank" rel="noopener">🕊️ X (Twitter)</a>
+        <a href="https://www.youtube.com/user/kidrauhl" target="_blank" rel="noopener">▶️ YouTube</a>
+        <a href="https://www.tiktok.com/@justinbieber" target="_blank" rel="noopener">🎵 TikTok</a>
+        <a href="https://www.facebook.com/JustinBieber" target="_blank" rel="noopener">📘 Facebook</a>
+        <a href="https://open.spotify.com/artist/1uNFoZAHBGtllmzznpCI3s" target="_blank" rel="noopener">🎧 Spotify</a>
+        <a href="https://music.apple.com/artist/justin-bieber/320569549" target="_blank" rel="noopener">🍎 Apple Music</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Fan-made site. All images & trademarks belong to their respective owners. ✨
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Image lightbox" aria-modal="true">
+    <div class="frame">
+      <header><h3 id="lightbox-caption">Photo</h3></header>
+      <div class="viewer"><img id="lightbox-img" alt="Expanded gallery image" /></div>
+      <div class="controls">
+        <button id="prevBtn" aria-label="Previous image">⟵ Prev</button>
+        <div>
+          <button id="likeBtn" aria-label="Like image">❤ Like</button>
+          <button id="closeBtn" aria-label="Close">Close</button>
+        </div>
+        <button id="nextBtn" aria-label="Next image">Next ⟶</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // ---------- Data (replace with your own as you like) ----------
+    const ALBUMS = [
+      { title: 'My World 2.0', year: 2010, type: 'Studio', cover: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1400&auto=format&fit=crop', notes: 'Breakthrough studio album.' },
+      { title: 'Believe', year: 2012, type: 'Studio', cover: 'https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=1400&auto=format&fit=crop', notes: 'Pop & R&B blend.' },
+      { title: 'Purpose', year: 2015, type: 'Studio', cover: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1400&auto=format&fit=crop', notes: 'Global smash era.' },
+      { title: 'Changes', year: 2020, type: 'Studio', cover: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1400&auto=format&fit=crop', notes: 'R&B-leaning comeback.' },
+      { title: 'Justice', year: 2021, type: 'Studio', cover: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1400&auto=format&fit=crop', notes: 'Chart-topping pop.' },
+      { title: 'Journals', year: 2013, type: 'Compilation', cover: 'https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=1400&auto=format&fit=crop', notes: 'Compilation / digital.' },
+    ];
+
+    const GALLERY_IMAGES = [
+      { src: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1200&auto=format&fit=crop', alt: 'Concert lights and crowd', caption: 'World tour vibes' },
+      { src: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?q=80&w=1200&auto=format&fit=crop', alt: 'Studio microphone close-up', caption: 'In the studio' },
+      { src: 'https://images.unsplash.com/photo-1511193311914-0346f16efe90?q=80&w=1200&auto=format&fit=crop', alt: 'Neon purple gradient stage', caption: 'Stage glow' },
+      { src: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1200&auto=format&fit=crop', alt: 'Hands up at a concert', caption: 'The crowd' },
+      { src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop', alt: 'Backstage guitar', caption: 'Backstage moments' },
+      { src: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop', alt: 'DJ deck lights', caption: 'Soundcheck' },
+      { src: 'https://images.unsplash.com/photo-1499364615650-ec38552f4f34?q=80&w=1200&auto=format&fit=crop', alt: 'Spotlight performance', caption: 'Spotlight' },
+      { src: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=1200&auto=format&fit=crop', alt: 'Mixer board', caption: 'On the mix' },
+      { src: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?q=80&w=1200&auto=format&fit=crop', alt: 'Fans at barricade', caption: 'Beliebers' }
+    ];
+
+    // ---------- Discography Rendering ----------
+    const albumGrid = document.getElementById('album-grid');
+    const filters = document.getElementById('disc-filters');
+
+    const filterDefs = [
+      { id: 'all', label: 'All', fn: () => true },
+      { id: '2010s', label: '2010–2019', fn: a => a.year >= 2010 && a.year <= 2019 },
+      { id: '2020s', label: '2020–2029', fn: a => a.year >= 2020 },
+      { id: 'studio', label: 'Studio Albums', fn: a => a.type === 'Studio' },
+      { id: 'comp', label: 'Compilations', fn: a => a.type === 'Compilation' },
+    ];
+
+    let activeFilter = 'all';
+
+    function renderFilters(){
+      filters.innerHTML = '';
+      filterDefs.forEach(def => {
+        const btn = document.createElement('button');
+        btn.className = 'chip';
+        btn.setAttribute('role','tab');
+        btn.dataset.active = def.id === activeFilter;
+        btn.textContent = def.label;
+        btn.addEventListener('click', ()=>{ activeFilter = def.id; renderAlbums(); renderFilters(); });
+        filters.appendChild(btn);
+      });
+    }
+
+    function albumCard(a){
+      const el = document.createElement('article');
+      el.className = 'album';
+      el.innerHTML = `
+        <div class="cover"><img src="${a.cover}" alt="${a.title} cover art" loading="lazy"></div>
+        <div class="body">
+          <h3>${a.title}</h3>
+          <div class="meta">${a.type} • ${a.year}</div>
+          <p class="meta">${a.notes}</p>
+        </div>
+      `;
+      return el;
+    }
+
+    function renderAlbums(){
+      albumGrid.innerHTML = '';
+      const def = filterDefs.find(d=>d.id===activeFilter);
+      ALBUMS.filter(def.fn).sort((a,b)=>a.year-b.year).forEach(a=> albumGrid.appendChild(albumCard(a)) );
+    }
+
+    // ---------- Gallery Rendering ----------
+    const galleryGrid = document.getElementById('gallery-grid');
+    const lightbox = document.getElementById('lightbox');
+    const lightImg = document.getElementById('lightbox-img');
+    const lightCaption = document.getElementById('lightbox-caption');
+    const likeBtn = document.getElementById('likeBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    let index = 0;
+    const likes = new Set(JSON.parse(localStorage.getItem('likes') || '[]'));
+
+    function saveLikes(){ localStorage.setItem('likes', JSON.stringify([...likes])); }
+
+    function photoItem(img, i){
+      const wrap = document.createElement('figure');
+      wrap.className = 'photo';
+      wrap.innerHTML = `
+        <img src="${img.src}" alt="${img.alt}" loading="lazy" data-index="${i}">
+        <figcaption class="like">
+          <button aria-label="Toggle like" data-index="${i}">
+            <span class="heart">${likes.has(i) ? '❤' : '♡'}</span>
+          </button>
+          <span>${img.caption}</span>
+        </figcaption>
+      `;
+      wrap.querySelector('img').addEventListener('click', ()=> openLightbox(i));
+      wrap.querySelector('button').addEventListener('click', (e)=>{
+        const id = Number(e.currentTarget.dataset.index);
+        if(likes.has(id)) likes.delete(id); else likes.add(id);
+        e.currentTarget.querySelector('.heart').textContent = likes.has(id) ? '❤' : '♡';
+        saveLikes();
+      });
+      return wrap;
+    }
+
+    function renderGallery(){
+      galleryGrid.innerHTML = '';
+      GALLERY_IMAGES.forEach((img,i)=> galleryGrid.appendChild(photoItem(img,i)) );
+    }
+
+    function openLightbox(i){
+      index = i; updateLightbox();
+      if(typeof lightbox.showModal === 'function'){ lightbox.showModal(); }
+      else { lightbox.setAttribute('open',''); }
+    }
+
+    function updateLightbox(){
+      const img = GALLERY_IMAGES[index];
+      lightImg.src = img.src; lightImg.alt = img.alt; lightCaption.textContent = img.caption;
+      likeBtn.textContent = (likes.has(index) ? '❤ Liked' : '❤ Like');
+    }
+
+    function closeLightbox(){ if(lightbox.open) lightbox.close(); else lightbox.removeAttribute('open'); }
+
+    // Controls
+    nextBtn.addEventListener('click', ()=> { index = (index+1) % GALLERY_IMAGES.length; updateLightbox(); });
+    prevBtn.addEventListener('click', ()=> { index = (index-1+GALLERY_IMAGES.length) % GALLERY_IMAGES.length; updateLightbox(); });
+    closeBtn.addEventListener('click', closeLightbox);
+    likeBtn.addEventListener('click', ()=>{ likes.has(index) ? likes.delete(index) : likes.add(index); saveLikes(); updateLightbox(); renderGallery(); });
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e)=>{
+      if(!lightbox.open) return;
+      if(e.key === 'Escape') closeLightbox();
+      if(e.key === 'ArrowRight') { index = (index+1) % GALLERY_IMAGES.length; updateLightbox(); }
+      if(e.key === 'ArrowLeft') { index = (index-1+GALLERY_IMAGES.length) % GALLERY_IMAGES.length; updateLightbox(); }
+    });
+
+    // Swipe support (basic)
+    let startX = 0; let touching = false;
+    lightbox.addEventListener('pointerdown', (e)=>{ touching = true; startX = e.clientX; });
+    lightbox.addEventListener('pointerup', (e)=>{ if(!touching) return; touching=false; const dx=e.clientX-startX; if(Math.abs(dx)>40){ if(dx<0) nextBtn.click(); else prevBtn.click(); } });
+
+    // Init
+    renderFilters();
+    renderAlbums();
+    renderGallery();
+  </script>
+</body>
+</html>
